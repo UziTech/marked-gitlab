@@ -481,7 +481,7 @@ export default function markedGitlab(options: MarkedGitlabOptions = {}): MarkedE
           /\\(?:[@#!~$%&^]|\[(?:issue|epic|work_item|cadence|vulnerability|feature_flag|contact|wiki_page):|[A-Z]{2,}[A-Z0-9_]*-\d+|\/?(?:[a-zA-Z0-9_\-.]+\/)+[a-zA-Z0-9_\-.]+[>~%]|(?:[a-zA-Z0-9_\-.]+\/)+[a-zA-Z0-9_\-.]+>)/,
         );
         const sigilIdx = src.search(
-          /[@#!~$%&^]|\[(?:issue|epic|work_item|cadence|vulnerability|feature_flag|contact|wiki_page):|\[\[|\*iteration:|[A-Z]{2,}[A-Z0-9_]*-\d+|\/?(?:[a-zA-Z0-9_\-.]+\/)+[a-zA-Z0-9_\-.]+>|https?:\/\/[^\s/]+(?:\/groups)?\/[a-zA-Z0-9_\-.]+\/(?:-\/)?(?:issues|merge_requests|epics|wikis)/,
+          /[@#!~$%&^]|\[(?:issue|epic|work_item|cadence|vulnerability|feature_flag|contact|wiki_page):|\[\[|\*iteration:|[A-Z]{2,}[A-Z0-9_]*-\d+|\/?(?:[a-zA-Z0-9_\-.]+\/)+[a-zA-Z0-9_\-.]+>|https?:\/\/[^\s/]+(?:\/[a-zA-Z0-9_\-.]+)+\/(?:-\/)?(?:issues|merge_requests|epics|wikis)/,
         );
 
         let earliest = -1;
@@ -551,7 +551,7 @@ export default function markedGitlab(options: MarkedGitlabOptions = {}): MarkedE
       name: 'gitlabEmoji',
       level: 'inline',
       start(src) {
-        return src.indexOf(':');
+        return src.search(/:[a-zA-Z0-9_+]+:/);
       },
       tokenizer(src) {
         const match = src.match(/^:([a-zA-Z0-9_+]+):/);

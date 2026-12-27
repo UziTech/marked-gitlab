@@ -806,6 +806,17 @@ describe('marked-gitlab', () => {
       t.assert.match(htmlNone, /<a href="https:\/\/gitlab\.com\/gitlab-org\/gitlab\/-\/issues\/1234" class="gfm gfm-issue" data-reference-type="issue" data-original="https:\/\/gitlab\.com\/gitlab-org\/gitlab\/-\/issues\/1234" data-link="true">gitlab-org\/gitlab#1234<\/a>/);
     });
 
+    test('handles nested subgroup GitLab URLs and plain URLs alongside emojis', (t) => {
+      const marked = new Marked();
+      marked.use(markedGitlab({ project: 'gitlab-org/gitlab' }));
+      const input = 'Nested https://gitlab.com/group/subgroup/project/-/issues/42 and visit https://example.com/path and :thumbsup:';
+      const html = marked.parse(input) as string;
+
+      t.assert.match(html, /<a href="https:\/\/gitlab\.com\/group\/subgroup\/project\/-\/issues\/42" class="gfm gfm-issue" data-reference-type="issue" data-original="https:\/\/gitlab\.com\/group\/subgroup\/project\/-\/issues\/42" data-link="true">group\/subgroup\/project#42<\/a>/);
+      t.assert.match(html, /<a href="https:\/\/example\.com\/path">https:\/\/example\.com\/path<\/a>/);
+      t.assert.match(html, /<gl-emoji data-name="thumbsup" data-unicode-version="6\.0" title="thumbs up">👍<\/gl-emoji>/);
+    });
+
     test('supports cross-project wiki page references and wiki fragment anchors', (t) => {
       const marked = new Marked();
       marked.use(markedGitlab({ project: 'my/proj' }));
