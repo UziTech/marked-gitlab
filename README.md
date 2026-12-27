@@ -73,7 +73,7 @@ Rendered HTML:
 <code>#FF0000<span class="gfm-color_chip"><span style="background-color: #FF0000;"></span></span></code>
 ```
 
-To display a color code without the preview chip, escape it with a backslash: `\`#FF0000\``.
+To display a color code without the preview chip, escape it with a backslash: `\#FF0000`.
 
 ### 3. Description Lists
 
@@ -128,7 +128,7 @@ Insert a table of contents automatically generated from document headings:
 # Chapter 2
 ```
 
-Heading anchors follow GitLab's slugification rules (Unicode letter/digit preservation, space-to-hyphen conversion, punctuation removal, and duplicate deduplication `-1`, `-2`). Each heading includes a GLFM-compatible anchor element:
+Heading anchors follow GitLab's slugification rules (Unicode letter/digit preservation, space-to-hyphen conversion, consecutive hyphen collapsing, punctuation/HTML/emoji stripping, and duplicate deduplication `-1`, `-2`). Each heading includes a GLFM-compatible anchor element:
 
 ```html
 <h1 id="chapter-1">Chapter 1<a href="#chapter-1" aria-label="Link to heading 'Chapter 1'" data-heading-content="Chapter 1" class="anchor"></a></h1>
@@ -144,17 +144,19 @@ In addition to `- [x]` (completed) and `- [ ]` (incomplete), GitLab supports `- 
 - [ ] Incomplete task
 ```
 
-Rendered HTML:
+Rendered HTML adds `class="task-list"` to the enclosing list and wraps inapplicable task text in `<s>...</s>`:
 
 ```html
+<ul class="task-list">
 <li class="task-list-item"><input type="checkbox" disabled class="task-list-item-checkbox" checked> Completed task</li>
-<li class="task-list-item"><input type="checkbox" disabled class="task-list-item-checkbox" data-inapplicable="true"> Inapplicable task</li>
+<li class="task-list-item"><input type="checkbox" disabled class="task-list-item-checkbox" data-inapplicable="true"> <s>Inapplicable task</s></li>
 <li class="task-list-item"><input type="checkbox" disabled class="task-list-item-checkbox"> Incomplete task</li>
+</ul>
 ```
 
 #### Task Tables
 
-GitLab supports native task items in Markdown table cells. Per the GLFM specification, the checkbox must be the sole content of the cell (without list markers such as `-` or `*`):
+GitLab supports native task items in Markdown table body cells (`<td>`). Per the GLFM specification, the checkbox must be the sole content of the cell (without list markers such as `-` or `*`):
 
 ```markdown
 | Complete | Task |
@@ -211,7 +213,7 @@ Rendered HTML:
 
 ### 8. Diagrams, Math & JSON Tables
 
-- **Diagrams**: Fenced code blocks for `mermaid`, `plantuml`, and `kroki`:
+- **Diagrams & 3D/Map Blocks**: Fenced code blocks for `mermaid`, `plantuml` (`puml`), `geojson`, `topojson`, `stl`, `kroki`, and Kroki diagram languages (`graphviz`, `dot`, `d2`, `ditaa`, `erd`, `nomnoml`, `vega`, `vegalite`, `wavedrom`, `c4plantuml`, `bpmn`, `dbml`, `excalidraw`, `pikchr`, `structurizr`, `tikz`, `wireviz`, `blockdiag`, `seqdiag`, `actdiag`, `nwdiag`, etc., emitted with `data-diagram-type`):
 
   ````markdown
   ```mermaid
@@ -220,11 +222,19 @@ Rendered HTML:
   ```
   ````
 
-- **Math Equations**: Display blocks using ```` ```math ````, multiline `$$...$$` blocks, or `\[...\]`, and inline expressions with `$`, `$`...`$`, `$$...$$`, or `\(...\)`:
+- **Suggestions**: Merge request suggestion blocks using ```` ```suggestion ```` or ```` ```suggestion:-0+0 ````:
+
+  ````markdown
+  ```suggestion:-0+0
+  const fixed = true;
+  ```
+  ````
+
+- **Math Equations**: Display blocks using ```` ```math ```` or `$$...$$`, and inline expressions with `` $`...`$ ``, `$$...$$`, or strict boundary `$...$`:
 
   ```markdown
   $`a^2 + b^2 = c^2`$
-  \(E = mc^2\)
+  $a^2 + b^2 = c^2$
   $$a + b$$
   ```
 
@@ -234,8 +244,6 @@ Rendered HTML:
   $$
   a^2 + b^2 = c^2
   $$
-
-  \[x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}\]
   ```
 
 - **JSON Tables**: Render tables directly from JSON data using ```` ```json:table ````:
@@ -282,13 +290,13 @@ Parses GitLab's rich reference syntax into styled links:
 | `@user` / `@group` | Users, groups | `@alice` |
 | `namespace/project>` | Projects | `gitlab-org/gitlab>` |
 | `#123` / `group/proj#123` | Issues | `#101`, `my/proj#101` |
-| `GL-123` / `PROJ-456` | Issue tracker keys | `GL-123`, `PROJ-456` |
+| `GL-123` / `PROJ-456` | External issue tracker keys (opt-in via `externalIssueTracker: true`) | `GL-123`, `PROJ-456` |
 | `!123` | Merge requests | `!204` |
 | `$123` | Snippets | `$501` |
 | `&123` | Epics | `&301` |
 | `~label` / `proj~label` / `/proj~label` | Labels | `~bug`, `/my/proj~"feature request"` |
 | `%milestone` / `/proj%milestone` | Milestones | `%16.0`, `/my/proj%"Sprint 1"` |
-| `*iteration:"title"` | Iterations | `*iteration:"Q3"` |
+| `*iteration:"title"` / `*iteration:123` | Iterations | `*iteration:"Q3"`, `*iteration:123` |
 | `[cadence:1]` / `[cadence:"title"]` | Iteration cadences | `[cadence:1]`, `[cadence:"Sprint"]` |
 | `^alert#123` | Alerts | `^alert#45` |
 | `[work_item:123]` | Bracket references | `[work_item:123]`, `[vulnerability:1]` |
@@ -296,7 +304,7 @@ Parses GitLab's rich reference syntax into styled links:
 | `commit@sha` / 40-char SHA | Commits | `other@9ba12248`, `0123456789abcdef...` |
 | `sha...sha` | Commit comparison | `9ba12248...b19a04f5` |
 | `[[Page#anchor]]` / `[[Title\|slug#anchor]]` | Wiki pages & anchors | `[[Wiki#setup]]`, `[[User Guide\|user-guide#setup]]` |
-| `.../issues/123` / `.../merge_requests/567` | Base entity URLs | Auto-linked to `#123`, `!567`, `&888` (supports `+` / `+s`) |
+| `.../issues/123` / `.../merge_requests/567` | Base entity URLs (same `baseUrl` origin only) | Auto-linked to `#123`, `!567`, `&888`, `$42` (supports `+` / `+s`, plus `work_items`, `commit`, `compare`, `milestones`, `alert_management`, `security/vulnerabilities`) |
 | `.../issues/123#note_456` | Comment URLs | Rendered as `#123 (comment 456)` |
 | `.../issues/123/designs` | Design URLs | Rendered as `#123 (designs)`, `#123[pic.png]` |
 | `.../wikis/Page-Slug` | Wiki URLs | Rendered as `Page Slug` |
@@ -389,8 +397,11 @@ interface MarkedGitlabOptions {
   /** Enable task lists including [~] inapplicable items (default: true) */
   taskLists?: boolean;
 
-  /** Enable task checkboxes inside table cells (default: true) */
+  /** Enable task checkboxes inside table body cells (default: true) */
   taskTables?: boolean;
+
+  /** Enable external issue tracker keys like GL-123 / PROJ-456 (default: false) */
+  externalIssueTracker?: boolean;
 
   /** Enable GitLab special references (default: true) */
   references?: boolean;
@@ -398,8 +409,11 @@ interface MarkedGitlabOptions {
   /** Enable video/audio players and image dimensions (default: true) */
   multimedia?: boolean;
 
-  /** Enable diagram code blocks (mermaid, plantuml, kroki) (default: true) */
+  /** Enable diagram code blocks (mermaid, plantuml, kroki diagram languages, geojson, topojson, stl) (default: true) */
   diagrams?: boolean;
+
+  /** Enable Merge Request suggestion code blocks (default: true) */
+  suggestions?: boolean;
 
   /** Enable math formulas (default: true) */
   math?: boolean;
@@ -444,12 +458,12 @@ interface MarkedGitlabOptions {
 
 <script>
 function renderMath(container = document.body) {
-  // Inline math: $`...`$ or \(...\)
+  // Inline math: $`...`$ or $...$
   container.querySelectorAll('.gl-math-inline').forEach((el) => {
     katex.render(el.textContent, el, { displayMode: false, throwOnError: false });
   });
 
-  // Display math: ```math or $$...$$ or \[...\]
+  // Display math: ```math or $$...$$
   container.querySelectorAll('.gl-math-block').forEach((el) => {
     katex.render(el.textContent, el, { displayMode: true, throwOnError: false });
   });
@@ -558,10 +572,6 @@ GitLab uses specific classes for alerts, color chips, inline diffs, and task lis
 .task-list-item-checkbox {
   margin: 0 0.35em 0.25em -1.4em;
   vertical-align: middle;
-}
-.task-list-item:has([data-inapplicable="true"]) {
-  text-decoration: line-through;
-  opacity: 0.6;
 }
 th.task-table-item,
 td.task-table-item {

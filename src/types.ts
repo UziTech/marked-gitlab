@@ -55,6 +55,11 @@ export interface MarkedGitlabOptions {
   taskTables?: boolean;
 
   /**
+   * Enable external issue tracker key references like `PROJ-123` / `GL-123` (default: false)
+   */
+  externalIssueTracker?: boolean;
+
+  /**
    * Enable GitLab-specific references like `#123`, `@user`, `!123` (default: true)
    */
   references?: boolean;
@@ -65,9 +70,14 @@ export interface MarkedGitlabOptions {
   multimedia?: boolean;
 
   /**
-   * Enable diagram blocks (mermaid, plantuml, kroki) (default: true)
+   * Enable diagram blocks (mermaid, plantuml, kroki diagram languages, geojson, topojson, stl) (default: true)
    */
   diagrams?: boolean;
+
+  /**
+   * Enable Merge Request suggestion code blocks (```suggestion / ```suggestion:-0+0) (default: true)
+   */
+  suggestions?: boolean;
 
   /**
    * Enable math equations (default: true)
