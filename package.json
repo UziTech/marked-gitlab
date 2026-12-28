@@ -50,7 +50,7 @@
     "marked": ">=18 <19"
   },
   "devDependencies": {
-    "@arethetypeswrong/cli": "^0.18.5",
+    "@arethetypeswrong/cli": "^0.18.6",
     "@markedjs/eslint-config": "^1.0.14",
     "@semantic-release/changelog": "^7.0.0",
     "@semantic-release/commit-analyzer": "^14.0.0",
